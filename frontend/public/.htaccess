@@ -1,0 +1,20 @@
+# Hostinger / Apache — évite l'erreur 404 sur les routes React
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Ne pas réécrire les fichiers existants (CSS, JS, images...)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+
+  # Toutes les autres URLs → index.html (SPA)
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# Cache léger pour les assets Vite
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+</IfModule>

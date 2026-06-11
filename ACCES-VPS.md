@@ -73,18 +73,28 @@ nano .env
 Remplacez par votre vraie IP ou domaine :
 
 ```env
-BACKEND_URL=http://123.45.67.89:8001
 CLIENT_URL=http://123.45.67.89:5174
 ```
 
 Puis redémarrez :
 ```bash
 docker compose down
-docker compose up -d
+docker compose up -d --build
 ```
 
-> Les boutons **Approuver / Refuser** dans vos emails utiliseront `BACKEND_URL`.
-> Sans cette étape, les liens pointeront vers localhost et ne marcheront pas.
+> Les boutons **Approuver / Refuser** utilisent `CLIENT_URL` + `/api/approve/...`
+> Exemple de lien : `http://123.45.67.89:5174/api/approve/APPROVE_xxxxx`
+>
+> **Important** : les anciens emails (avant correction) ont des liens invalides.
+> Faites une **nouvelle soumission test** après la mise à jour.
+
+### Test du lien Approuver
+
+```bash
+curl -I http://123.45.67.89:5174/api/health
+```
+
+Doit répondre `HTTP/1.1 200 OK`. Si ça échoue, ouvrez le port **5174** (pas seulement 8001).
 
 ---
 
@@ -123,5 +133,6 @@ Liens finaux :
 |----------|----------|
 | Page ne s'ouvre pas | Ouvrir ports 5174 et 8001 (ufw + pare-feu Hostinger) |
 | Formulaire ne s'envoie pas | Vérifier `curl http://localhost:8001/api/health` sur le VPS |
-| Boutons email ne marchent pas | Corriger `BACKEND_URL` dans `.env` puis `docker compose up -d` |
+| Boutons email « site inaccessible » | Mettre `CLIENT_URL=http://VOTRE_IP:5174` dans `.env`, puis `docker compose up -d --build`. Refaire un test (nouvel email). |
+| Boutons email ne marchent pas | Vérifier `curl http://VOTRE_IP:5174/api/health` depuis votre téléphone |
 | Email non reçu | Vérifier `SMTP_PASS` dans `.env` |

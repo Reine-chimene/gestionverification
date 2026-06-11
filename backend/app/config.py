@@ -18,5 +18,16 @@ class Settings(BaseSettings):
     def cors_origins(self) -> list[str]:
         return [origin.strip() for origin in self.client_url.split(",") if origin.strip()]
 
+    @property
+    def action_base_url(self) -> str:
+        """
+        URL publique pour les liens Approuver/Refuser dans les emails.
+        Utilise CLIENT_URL (frontend) car nginx redirige /api/ vers le backend.
+        Un seul port à ouvrir sur le VPS (5174 ou domaine HTTPS).
+        """
+        if self.cors_origins:
+            return self.cors_origins[0].rstrip("/")
+        return self.backend_url.rstrip("/")
+
 
 settings = Settings()

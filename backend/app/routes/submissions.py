@@ -105,8 +105,9 @@ async def create_submission(
     db.commit()
     db.refresh(submission)
 
-    approve_link = f"{settings.backend_url.rstrip('/')}/api/approve/{approval_token}"
-    reject_link = f"{settings.backend_url.rstrip('/')}/api/reject/{reject_token}"
+    base_url = settings.action_base_url
+    approve_link = f"{base_url}/api/approve/{approval_token}"
+    reject_link = f"{base_url}/api/reject/{reject_token}"
 
     background_tasks.add_task(send_reviewer_notification, submission, approve_link, reject_link)
 
